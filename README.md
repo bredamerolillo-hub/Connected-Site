@@ -1,5 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 
+// Load model-viewer for 3D logo rendering
+if (
+  typeof window !== "undefined" &&
+  !(window.customElements && window.customElements.get("model-viewer"))
+) {
+  const script = document.createElement("script");
+  script.type = "module";
+  script.src =
+    "https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js";
+  document.head.appendChild(script);
+}
+
 // Connected – Single File React App (Dark Neon Theme)
 // Styling: TailwindCSS utility classes
 // Routing: lightweight hash-based router (no external deps)
@@ -42,7 +54,8 @@ const BRAND = {
   slogan: "Connection an Partys zeigt connection untereinander.",
   leitbild:
     "Connected steht für inklusive, sichere und energetische Events, die Menschen und Musik in einer vibrierenden Community vereinen.",
-  // Use a hosted placeholder by default; replace with your asset path
+  // 3D logo model and fallback image
+  logo3DUrl: "assets/logo.gltf",
   logoUrl:
     "https://images.unsplash.com/photo-1520975682031-593ff20e08b3?q=80&w=256&auto=format&fit=crop", // Neon-ish placeholder
 };
@@ -166,22 +179,31 @@ function useHashRoute(defaultRoute = "home") {
   return [route, navigate];
 }
 
-const Hero = () => (
-  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-700 via-violet-800 to-indigo-900 text-white shadow-2xl">
-    <div className="absolute inset-0 opacity-40 blur-3xl bg-[radial-gradient(circle_at_20%_20%,#c084fc,transparent_30%),radial-gradient(circle_at_80%_30%,#60a5fa,transparent_35%)]" />
-    <div className="relative px-6 py-16 md:py-24">
-      <div className="flex items-center gap-4 mb-6">
-        <img
-          src={BRAND.logoUrl}
-          alt="Connected Logo"
-          className="h-12 w-12 rounded-xl ring-2 ring-fuchsia-400/60"
-          loading="lazy"
-          decoding="async"
-        />
-        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight drop-shadow">
-          {BRAND.name}
-        </h1>
-      </div>
+  const Hero = () => (
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-700 via-violet-800 to-indigo-900 text-white shadow-2xl">
+      <div className="absolute inset-0 opacity-40 blur-3xl bg-[radial-gradient(circle_at_20%_20%,#c084fc,transparent_30%),radial-gradient(circle_at_80%_30%,#60a5fa,transparent_35%)]" />
+      <div className="relative px-6 py-16 md:py-24">
+        <div className="flex items-center gap-4 mb-6">
+          <model-viewer
+            src={BRAND.logo3DUrl}
+            alt="Connected Logo"
+            className="h-12 w-12 rounded-xl ring-2 ring-fuchsia-400/60"
+            auto-rotate
+            camera-controls
+            style={{ background: "transparent" }}
+          >
+            <img
+              src={BRAND.logoUrl}
+              alt="Connected Logo"
+              className="h-full w-full rounded-xl"
+              loading="lazy"
+              decoding="async"
+            />
+          </model-viewer>
+          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight drop-shadow">
+            {BRAND.name}
+          </h1>
+        </div>
       <p className="text-xl md:text-2xl max-w-2xl text-violet-100">{BRAND.slogan}</p>
       <p className="mt-4 text-violet-200/90 max-w-3xl">{BRAND.leitbild}</p>
       <div className="mt-8 flex flex-wrap gap-3">
